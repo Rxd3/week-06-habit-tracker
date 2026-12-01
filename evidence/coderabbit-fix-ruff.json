@@ -1,0 +1,15 @@
+{
+  "command": [
+    "../week-06-habit-tracker/.venv/Scripts/python.exe",
+    "-m",
+    "ruff",
+    "check",
+    "."
+  ],
+  "cwd": "C:\\Users\\Rasheed\\Downloads\\DDL\\DLL6-7-8\\habit-streak",
+  "started_utc": "2026-12-01T07:54:15.379831+00:00",
+  "finished_utc": "2026-12-01T07:54:15.541996+00:00",
+  "exit_code": 0,
+  "stdout": "All checks passed!\n",
+  "stderr": ""
+}

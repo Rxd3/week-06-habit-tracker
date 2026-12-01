@@ -16,7 +16,7 @@ from datetime import date
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, StrictStr, field_validator
 
 DB_PATH = Path(__file__).parent / "habits.db"
 
@@ -52,7 +52,19 @@ class HabitIn(BaseModel):
 
 
 class CheckinIn(BaseModel):
-    day: str  # ISO date, e.g. "2026-09-22"
+    day: StrictStr  # ISO date, e.g. "2026-09-22"
+
+    @field_validator("day")
+    @classmethod
+    def validate_day(cls, value: str) -> str:
+        message = "Day must be a valid calendar date in YYYY-MM-DD format"
+        try:
+            parsed = date.fromisoformat(value)
+        except ValueError:
+            raise ValueError(message) from None
+        if parsed.isoformat() != value:
+            raise ValueError(message)
+        return value
 
 
 @app.post("/habits")
