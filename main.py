@@ -12,6 +12,7 @@ Test:
 
 import sqlite3
 from contextlib import closing
+from datetime import date
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
@@ -92,3 +93,38 @@ def list_checkins(habit_id: int):
             "SELECT day FROM checkins WHERE habit_id = ? ORDER BY day", (habit_id,)
         ).fetchall()
     return [r["day"] for r in rows]
+
+
+def current_day() -> date:
+    return date.today()
+
+
+@app.get("/habits/{habit_id}/streak")
+def get_streak(habit_id: int):
+    with closing(get_db()) as conn:
+        habit = conn.execute(
+            "SELECT id FROM habits WHERE id = ?", (habit_id,)
+        ).fetchone()
+        if habit is None:
+            raise HTTPException(status_code=404, detail="unknown habit")
+        rows = conn.execute(
+            "SELECT day FROM checkins WHERE habit_id = ?", (habit_id,)
+        ).fetchall()
+
+    today = current_day()
+    checked_days = set()
+    for row in rows:
+        try:
+            day = date.fromisoformat(row["day"])
+        except (TypeError, ValueError):
+            continue
+        # Old data may predate validation. Only canonical calendar dates count.
+        if day.isoformat() == row["day"] and day <= today:
+            checked_days.add(day.toordinal())
+
+    streak = 0
+    cursor = today.toordinal()
+    while cursor in checked_days:
+        streak += 1
+        cursor -= 1
+    return {"habit_id": habit_id, "streak": streak}
