@@ -1,0 +1,143 @@
+file,new_line,added_code,agent_review_note_not_human_review
+main.py,15,from datetime import date,Inspected in context; no additional defect identified. See named API and coverage tradeoffs.
+main.py,19,"from pydantic import BaseModel, StrictStr, field_validator",Inspected in context; no additional defect identified. See named API and coverage tradeoffs.
+main.py,53,"    @field_validator(""name"")",Inspected in context; no additional defect identified. See named API and coverage tradeoffs.
+main.py,54,    @classmethod,Inspected in context; no additional defect identified. See named API and coverage tradeoffs.
+main.py,55,"    def validate_name(cls, value: str) -> str:",Inspected in context; no additional defect identified. See named API and coverage tradeoffs.
+main.py,56,        value = value.strip(),Trimming is an intentional storage behavior change; blank rejection follows.
+main.py,57,        if not value:,Inspected in context; no additional defect identified. See named API and coverage tradeoffs.
+main.py,58,"            raise ValueError(""Habit name must not be blank"")",Explicit failure path; tests inspect status/message and rejected writes.
+main.py,59,        return value,Inspected in context; no additional defect identified. See named API and coverage tradeoffs.
+main.py,60,,Spacing; no behavior change.
+main.py,63,"    day: StrictStr  # ISO date, e.g. ""2026-09-22""",Inspected in context; no additional defect identified. See named API and coverage tradeoffs.
+main.py,64,,Spacing; no behavior change.
+main.py,65,"    @field_validator(""day"")",Inspected in context; no additional defect identified. See named API and coverage tradeoffs.
+main.py,66,    @classmethod,Inspected in context; no additional defect identified. See named API and coverage tradeoffs.
+main.py,67,"    def validate_day(cls, value: str) -> str:",Inspected in context; no additional defect identified. See named API and coverage tradeoffs.
+main.py,68,"        message = ""Day must be a valid calendar date in YYYY-MM-DD format""",Inspected in context; no additional defect identified. See named API and coverage tradeoffs.
+main.py,69,        try:,Inspected in context; no additional defect identified. See named API and coverage tradeoffs.
+main.py,70,            parsed = date.fromisoformat(value),Calendar parsing plus canonical equality rejects alternate formats; legacy streak data is skipped.
+main.py,71,        except ValueError:,Inspected in context; no additional defect identified. See named API and coverage tradeoffs.
+main.py,72,            raise ValueError(message) from None,Explicit failure path; tests inspect status/message and rejected writes.
+main.py,73,        if parsed.isoformat() != value:,Calendar parsing plus canonical equality rejects alternate formats; legacy streak data is skipped.
+main.py,74,            raise ValueError(message),Explicit failure path; tests inspect status/message and rejected writes.
+main.py,75,        return value,Inspected in context; no additional defect identified. See named API and coverage tradeoffs.
+test_validation.py,1,import pytest,Reviewed as part of module setup; see coverage assessment in diff-review.md.
+test_validation.py,2,from fastapi.testclient import TestClient,Reviewed as part of module setup; see coverage assessment in diff-review.md.
+test_validation.py,3,,Spacing; no behavior change.
+test_validation.py,4,from main import app,Reviewed as part of module setup; see coverage assessment in diff-review.md.
+test_validation.py,5,,Spacing; no behavior change.
+test_validation.py,6,client = TestClient(app),Reviewed as part of module setup; see coverage assessment in diff-review.md.
+test_validation.py,7,,Spacing; no behavior change.
+test_validation.py,8,,Spacing; no behavior change.
+test_validation.py,9,"@pytest.mark.parametrize(""name"", ["""", "" "", ""\t\n\r"", ""\u2003\u00a0""])",Reviewed as part of module setup; see coverage assessment in diff-review.md.
+test_validation.py,10,def test_blank_habit_names_are_rejected(name):,Reviewed as part of test_blank_habit_names_are_rejected; see coverage assessment in diff-review.md.
+test_validation.py,11,"    response = client.post(""/habits"", json={""name"": name})",Reviewed as part of test_blank_habit_names_are_rejected; see coverage assessment in diff-review.md.
+test_validation.py,12,    assert response.status_code == 422,Reviewed as part of test_blank_habit_names_are_rejected; see coverage assessment in diff-review.md.
+test_validation.py,13,"    error = response.json()[""detail""][0]",Reviewed as part of test_blank_habit_names_are_rejected; see coverage assessment in diff-review.md.
+test_validation.py,14,"    assert error[""loc""] == [""body"", ""name""]",Reviewed as part of test_blank_habit_names_are_rejected; see coverage assessment in diff-review.md.
+test_validation.py,15,"    assert ""must not be blank"" in error[""msg""]",Reviewed as part of test_blank_habit_names_are_rejected; see coverage assessment in diff-review.md.
+test_validation.py,16,"    assert client.get(""/habits"").json() == []",Reviewed as part of test_blank_habit_names_are_rejected; see coverage assessment in diff-review.md.
+test_validation.py,17,,Spacing; no behavior change.
+test_validation.py,18,,Spacing; no behavior change.
+test_validation.py,19,"@pytest.mark.parametrize(""name"", [None, 123, True, [], {}])",Reviewed as part of test_blank_habit_names_are_rejected; see coverage assessment in diff-review.md.
+test_validation.py,20,def test_nonstring_habit_names_are_rejected(name):,Reviewed as part of test_nonstring_habit_names_are_rejected; see coverage assessment in diff-review.md.
+test_validation.py,21,"    response = client.post(""/habits"", json={""name"": name})",Reviewed as part of test_nonstring_habit_names_are_rejected; see coverage assessment in diff-review.md.
+test_validation.py,22,    assert response.status_code == 422,Reviewed as part of test_nonstring_habit_names_are_rejected; see coverage assessment in diff-review.md.
+test_validation.py,23,"    assert client.get(""/habits"").json() == []",Reviewed as part of test_nonstring_habit_names_are_rejected; see coverage assessment in diff-review.md.
+test_validation.py,24,,Spacing; no behavior change.
+test_validation.py,25,,Spacing; no behavior change.
+test_validation.py,26,def test_valid_habit_name_is_trimmed_and_persisted():,Reviewed as part of test_valid_habit_name_is_trimmed_and_persisted; see coverage assessment in diff-review.md.
+test_validation.py,27,"    response = client.post(""/habits"", json={""name"": "" \tRead 20 minutes\n""})",Reviewed as part of test_valid_habit_name_is_trimmed_and_persisted; see coverage assessment in diff-review.md.
+test_validation.py,28,    assert response.status_code == 200,Reviewed as part of test_valid_habit_name_is_trimmed_and_persisted; see coverage assessment in diff-review.md.
+test_validation.py,29,    habit = response.json(),Reviewed as part of test_valid_habit_name_is_trimmed_and_persisted; see coverage assessment in diff-review.md.
+test_validation.py,30,"    assert habit[""name""] == ""Read 20 minutes""",Reviewed as part of test_valid_habit_name_is_trimmed_and_persisted; see coverage assessment in diff-review.md.
+test_validation.py,31,"    assert client.get(""/habits"").json() == [habit]",Reviewed as part of test_valid_habit_name_is_trimmed_and_persisted; see coverage assessment in diff-review.md.
+test_validation.py,32,,Spacing; no behavior change.
+test_validation.py,33,,Spacing; no behavior change.
+test_validation.py,34,def test_valid_unicode_habit_name_is_preserved():,Reviewed as part of test_valid_unicode_habit_name_is_preserved; see coverage assessment in diff-review.md.
+test_validation.py,35,"    response = client.post(""/habits"", json={""name"": ""قراءة 📚""})",Reviewed as part of test_valid_unicode_habit_name_is_preserved; see coverage assessment in diff-review.md.
+test_validation.py,36,    assert response.status_code == 200,Reviewed as part of test_valid_unicode_habit_name_is_preserved; see coverage assessment in diff-review.md.
+test_validation.py,37,"    assert response.json()[""name""] == ""قراءة 📚""",Reviewed as part of test_valid_unicode_habit_name_is_preserved; see coverage assessment in diff-review.md.
+test_validation.py,38,,Spacing; no behavior change.
+test_validation.py,39,,Spacing; no behavior change.
+test_validation.py,40,@pytest.mark.parametrize(,Reviewed as part of test_valid_unicode_habit_name_is_preserved; see coverage assessment in diff-review.md.
+test_validation.py,41,"    ""day"",",Reviewed as part of test_valid_unicode_habit_name_is_preserved; see coverage assessment in diff-review.md.
+test_validation.py,42,    [,Reviewed as part of test_valid_unicode_habit_name_is_preserved; see coverage assessment in diff-review.md.
+test_validation.py,43,"        """",",Reviewed as part of test_valid_unicode_habit_name_is_preserved; see coverage assessment in diff-review.md.
+test_validation.py,44,"        "" "",",Reviewed as part of test_valid_unicode_habit_name_is_preserved; see coverage assessment in diff-review.md.
+test_validation.py,45,"        ""2026-2-01"",",Reviewed as part of test_valid_unicode_habit_name_is_preserved; see coverage assessment in diff-review.md.
+test_validation.py,46,"        ""2026-02-1"",",Reviewed as part of test_valid_unicode_habit_name_is_preserved; see coverage assessment in diff-review.md.
+test_validation.py,47,"        ""20260201"",",Reviewed as part of test_valid_unicode_habit_name_is_preserved; see coverage assessment in diff-review.md.
+test_validation.py,48,"        ""2026-W05-7"",",Reviewed as part of test_valid_unicode_habit_name_is_preserved; see coverage assessment in diff-review.md.
+test_validation.py,49,"        ""2026-032"",",Reviewed as part of test_valid_unicode_habit_name_is_preserved; see coverage assessment in diff-review.md.
+test_validation.py,50,"        ""2026/02/01"",",Reviewed as part of test_valid_unicode_habit_name_is_preserved; see coverage assessment in diff-review.md.
+test_validation.py,51,"        ""2026-02-29"",",Reviewed as part of test_valid_unicode_habit_name_is_preserved; see coverage assessment in diff-review.md.
+test_validation.py,52,"        ""1900-02-29"",",Reviewed as part of test_valid_unicode_habit_name_is_preserved; see coverage assessment in diff-review.md.
+test_validation.py,53,"        ""2024-02-30"",",Reviewed as part of test_valid_unicode_habit_name_is_preserved; see coverage assessment in diff-review.md.
+test_validation.py,54,"        ""2026-04-31"",",Reviewed as part of test_valid_unicode_habit_name_is_preserved; see coverage assessment in diff-review.md.
+test_validation.py,55,"        ""2026-00-01"",",Reviewed as part of test_valid_unicode_habit_name_is_preserved; see coverage assessment in diff-review.md.
+test_validation.py,56,"        ""2026-13-01"",",Reviewed as part of test_valid_unicode_habit_name_is_preserved; see coverage assessment in diff-review.md.
+test_validation.py,57,"        ""2026-01-00"",",Reviewed as part of test_valid_unicode_habit_name_is_preserved; see coverage assessment in diff-review.md.
+test_validation.py,58,"        ""2026-01-32"",",Reviewed as part of test_valid_unicode_habit_name_is_preserved; see coverage assessment in diff-review.md.
+test_validation.py,59,"        ""0000-01-01"",",Reviewed as part of test_valid_unicode_habit_name_is_preserved; see coverage assessment in diff-review.md.
+test_validation.py,60,"        ""10000-01-01"",",Reviewed as part of test_valid_unicode_habit_name_is_preserved; see coverage assessment in diff-review.md.
+test_validation.py,61,"        ""2026-02-01T00:00:00"",",Reviewed as part of test_valid_unicode_habit_name_is_preserved; see coverage assessment in diff-review.md.
+test_validation.py,62,"        ""2026-02-01T00:00:00Z"",",Reviewed as part of test_valid_unicode_habit_name_is_preserved; see coverage assessment in diff-review.md.
+test_validation.py,63,"        ""2026-02-01 00:00:00"",",Reviewed as part of test_valid_unicode_habit_name_is_preserved; see coverage assessment in diff-review.md.
+test_validation.py,64,"        "" 2026-02-01"",",Reviewed as part of test_valid_unicode_habit_name_is_preserved; see coverage assessment in diff-review.md.
+test_validation.py,65,"        ""2026-02-01 "",",Reviewed as part of test_valid_unicode_habit_name_is_preserved; see coverage assessment in diff-review.md.
+test_validation.py,66,"        ""2026-02-01\n"",",Reviewed as part of test_valid_unicode_habit_name_is_preserved; see coverage assessment in diff-review.md.
+test_validation.py,67,"        ""２０２６-０２-０１"",",Reviewed as part of test_valid_unicode_habit_name_is_preserved; see coverage assessment in diff-review.md.
+test_validation.py,68,"        None,",Reviewed as part of test_valid_unicode_habit_name_is_preserved; see coverage assessment in diff-review.md.
+test_validation.py,69,"        20260201,",Reviewed as part of test_valid_unicode_habit_name_is_preserved; see coverage assessment in diff-review.md.
+test_validation.py,70,"        1.0,",Reviewed as part of test_valid_unicode_habit_name_is_preserved; see coverage assessment in diff-review.md.
+test_validation.py,71,"        True,",Reviewed as part of test_valid_unicode_habit_name_is_preserved; see coverage assessment in diff-review.md.
+test_validation.py,72,"        [],",Reviewed as part of test_valid_unicode_habit_name_is_preserved; see coverage assessment in diff-review.md.
+test_validation.py,73,"        {},",Reviewed as part of test_valid_unicode_habit_name_is_preserved; see coverage assessment in diff-review.md.
+test_validation.py,74,"    ],",Reviewed as part of test_valid_unicode_habit_name_is_preserved; see coverage assessment in diff-review.md.
+test_validation.py,75,),Reviewed as part of test_valid_unicode_habit_name_is_preserved; see coverage assessment in diff-review.md.
+test_validation.py,76,def test_invalid_checkin_days_are_rejected_without_writing(day):,Reviewed as part of test_invalid_checkin_days_are_rejected_without_writing; see coverage assessment in diff-review.md.
+test_validation.py,77,"    habit_id = client.post(""/habits"", json={""name"": ""Read""}).json()[""id""]",Reviewed as part of test_invalid_checkin_days_are_rejected_without_writing; see coverage assessment in diff-review.md.
+test_validation.py,78,"    response = client.post(f""/habits/{habit_id}/checkin"", json={""day"": day})",Reviewed as part of test_invalid_checkin_days_are_rejected_without_writing; see coverage assessment in diff-review.md.
+test_validation.py,79,    assert response.status_code == 422,Reviewed as part of test_invalid_checkin_days_are_rejected_without_writing; see coverage assessment in diff-review.md.
+test_validation.py,80,"    error = response.json()[""detail""][0]",Reviewed as part of test_invalid_checkin_days_are_rejected_without_writing; see coverage assessment in diff-review.md.
+test_validation.py,81,"    assert error[""loc""] == [""body"", ""day""]",Reviewed as part of test_invalid_checkin_days_are_rejected_without_writing; see coverage assessment in diff-review.md.
+test_validation.py,82,"    if isinstance(day, str):",Reviewed as part of test_invalid_checkin_days_are_rejected_without_writing; see coverage assessment in diff-review.md.
+test_validation.py,83,"        assert ""valid calendar date in YYYY-MM-DD format"" in error[""msg""]",Reviewed as part of test_invalid_checkin_days_are_rejected_without_writing; see coverage assessment in diff-review.md.
+test_validation.py,84,    else:,Reviewed as part of test_invalid_checkin_days_are_rejected_without_writing; see coverage assessment in diff-review.md.
+test_validation.py,85,"        assert ""valid string"" in error[""msg""]",Reviewed as part of test_invalid_checkin_days_are_rejected_without_writing; see coverage assessment in diff-review.md.
+test_validation.py,86,"    assert client.get(f""/habits/{habit_id}/checkins"").json() == []",Reviewed as part of test_invalid_checkin_days_are_rejected_without_writing; see coverage assessment in diff-review.md.
+test_validation.py,87,,Spacing; no behavior change.
+test_validation.py,88,,Spacing; no behavior change.
+test_validation.py,89,@pytest.mark.parametrize(,Reviewed as part of test_invalid_checkin_days_are_rejected_without_writing; see coverage assessment in diff-review.md.
+test_validation.py,90,"    ""day"",",Reviewed as part of test_invalid_checkin_days_are_rejected_without_writing; see coverage assessment in diff-review.md.
+test_validation.py,91,    [,Reviewed as part of test_invalid_checkin_days_are_rejected_without_writing; see coverage assessment in diff-review.md.
+test_validation.py,92,"        ""0001-01-01"",",Reviewed as part of test_invalid_checkin_days_are_rejected_without_writing; see coverage assessment in diff-review.md.
+test_validation.py,93,"        ""1900-02-28"",",Reviewed as part of test_invalid_checkin_days_are_rejected_without_writing; see coverage assessment in diff-review.md.
+test_validation.py,94,"        ""2000-02-29"",",Reviewed as part of test_invalid_checkin_days_are_rejected_without_writing; see coverage assessment in diff-review.md.
+test_validation.py,95,"        ""2024-02-29"",",Reviewed as part of test_invalid_checkin_days_are_rejected_without_writing; see coverage assessment in diff-review.md.
+test_validation.py,96,"        ""2026-01-01"",",Reviewed as part of test_invalid_checkin_days_are_rejected_without_writing; see coverage assessment in diff-review.md.
+test_validation.py,97,"        ""2026-12-31"",",Reviewed as part of test_invalid_checkin_days_are_rejected_without_writing; see coverage assessment in diff-review.md.
+test_validation.py,98,"        ""9999-12-31"",",Reviewed as part of test_invalid_checkin_days_are_rejected_without_writing; see coverage assessment in diff-review.md.
+test_validation.py,99,"    ],",Reviewed as part of test_invalid_checkin_days_are_rejected_without_writing; see coverage assessment in diff-review.md.
+test_validation.py,100,),Reviewed as part of test_invalid_checkin_days_are_rejected_without_writing; see coverage assessment in diff-review.md.
+test_validation.py,101,def test_valid_calendar_dates_are_preserved_including_future_dates(day):,Reviewed as part of test_valid_calendar_dates_are_preserved_including_future_dates; see coverage assessment in diff-review.md.
+test_validation.py,102,"    habit_id = client.post(""/habits"", json={""name"": ""Read""}).json()[""id""]",Reviewed as part of test_valid_calendar_dates_are_preserved_including_future_dates; see coverage assessment in diff-review.md.
+test_validation.py,103,"    response = client.post(f""/habits/{habit_id}/checkin"", json={""day"": day})",Reviewed as part of test_valid_calendar_dates_are_preserved_including_future_dates; see coverage assessment in diff-review.md.
+test_validation.py,104,    assert response.status_code == 200,Reviewed as part of test_valid_calendar_dates_are_preserved_including_future_dates; see coverage assessment in diff-review.md.
+test_validation.py,105,"    assert response.json() == {""habit_id"": habit_id, ""day"": day}",Reviewed as part of test_valid_calendar_dates_are_preserved_including_future_dates; see coverage assessment in diff-review.md.
+test_validation.py,106,"    assert client.get(f""/habits/{habit_id}/checkins"").json() == [day]",Reviewed as part of test_valid_calendar_dates_are_preserved_including_future_dates; see coverage assessment in diff-review.md.
+test_validation.py,107,,Spacing; no behavior change.
+test_validation.py,108,,Spacing; no behavior change.
+test_validation.py,109,"@pytest.mark.parametrize(""endpoint"", [""/habits"", ""/habits/1/checkin""])",Reviewed as part of test_valid_calendar_dates_are_preserved_including_future_dates; see coverage assessment in diff-review.md.
+test_validation.py,110,def test_required_fields_cannot_be_omitted(endpoint):,Reviewed as part of test_required_fields_cannot_be_omitted; see coverage assessment in diff-review.md.
+test_validation.py,111,"    response = client.post(endpoint, json={})",Reviewed as part of test_required_fields_cannot_be_omitted; see coverage assessment in diff-review.md.
+test_validation.py,112,    assert response.status_code == 422,Reviewed as part of test_required_fields_cannot_be_omitted; see coverage assessment in diff-review.md.
+test_validation.py,113,"    assert ""required"" in response.json()[""detail""][0][""msg""].lower()",Reviewed as part of test_required_fields_cannot_be_omitted; see coverage assessment in diff-review.md.
+test_validation.py,114,,Spacing; no behavior change.
+test_validation.py,115,,Spacing; no behavior change.
+test_validation.py,116,def test_valid_checkin_for_unknown_habit_still_returns_404():,Reviewed as part of test_valid_checkin_for_unknown_habit_still_returns_404; see coverage assessment in diff-review.md.
+test_validation.py,117,"    response = client.post(""/habits/99999/checkin"", json={""day"": ""2026-01-01""})",Reviewed as part of test_valid_checkin_for_unknown_habit_still_returns_404; see coverage assessment in diff-review.md.
+test_validation.py,118,    assert response.status_code == 404,Reviewed as part of test_valid_checkin_for_unknown_habit_still_returns_404; see coverage assessment in diff-review.md.
+test_validation.py,119,"    assert response.json() == {""detail"": ""unknown habit""}",Reviewed as part of test_valid_checkin_for_unknown_habit_still_returns_404; see coverage assessment in diff-review.md.

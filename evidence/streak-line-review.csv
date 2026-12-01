@@ -1,0 +1,116 @@
+file,new_line,added_code,agent_review_note_not_human_review
+main.py,15,from datetime import date,Inspected in context; no additional defect identified. See named API and coverage tradeoffs.
+main.py,96,,Spacing; no behavior change.
+main.py,97,,Spacing; no behavior change.
+main.py,98,def current_day() -> date:,Uses server-local calendar date; tests freeze time. Student should inspect timezone policy.
+main.py,99,    return date.today(),Uses server-local calendar date; tests freeze time. Student should inspect timezone policy.
+main.py,100,,Spacing; no behavior change.
+main.py,101,,Spacing; no behavior change.
+main.py,102,"@app.get(""/habits/{habit_id}/streak"")","Unique ordinal-day run includes today, stops at first gap and avoids date-minimum subtraction overflow."
+main.py,103,def get_streak(habit_id: int):,"Unique ordinal-day run includes today, stops at first gap and avoids date-minimum subtraction overflow."
+main.py,104,    with closing(get_db()) as conn:,Inspected in context; no additional defect identified. See named API and coverage tradeoffs.
+main.py,105,        habit = conn.execute(,Bound SQL lookup; habit isolation and unknown ID checked. History-load cost is a documented tradeoff.
+main.py,106,"            ""SELECT id FROM habits WHERE id = ?"", (habit_id,)",Bound SQL lookup; habit isolation and unknown ID checked. History-load cost is a documented tradeoff.
+main.py,107,        ).fetchone(),Inspected in context; no additional defect identified. See named API and coverage tradeoffs.
+main.py,108,        if habit is None:,Inspected in context; no additional defect identified. See named API and coverage tradeoffs.
+main.py,109,"            raise HTTPException(status_code=404, detail=""unknown habit"")",Explicit failure path; tests inspect status/message and rejected writes.
+main.py,110,        rows = conn.execute(,Bound SQL lookup; habit isolation and unknown ID checked. History-load cost is a documented tradeoff.
+main.py,111,"            ""SELECT day FROM checkins WHERE habit_id = ?"", (habit_id,)",Bound SQL lookup; habit isolation and unknown ID checked. History-load cost is a documented tradeoff.
+main.py,112,        ).fetchall(),Inspected in context; no additional defect identified. See named API and coverage tradeoffs.
+main.py,113,,Spacing; no behavior change.
+main.py,114,    today = current_day(),Uses server-local calendar date; tests freeze time. Student should inspect timezone policy.
+main.py,115,    checked_days = set(),"Unique ordinal-day run includes today, stops at first gap and avoids date-minimum subtraction overflow."
+main.py,116,    for row in rows:,Inspected in context; no additional defect identified. See named API and coverage tradeoffs.
+main.py,117,        try:,Inspected in context; no additional defect identified. See named API and coverage tradeoffs.
+main.py,118,"            day = date.fromisoformat(row[""day""])",Calendar parsing plus canonical equality rejects alternate formats; legacy streak data is skipped.
+main.py,119,"        except (TypeError, ValueError):",Inspected in context; no additional defect identified. See named API and coverage tradeoffs.
+main.py,120,            continue,Inspected in context; no additional defect identified. See named API and coverage tradeoffs.
+main.py,121,        # Old data may predate validation. Only canonical calendar dates count.,Inspected in context; no additional defect identified. See named API and coverage tradeoffs.
+main.py,122,"        if day.isoformat() == row[""day""] and day <= today:",Uses server-local calendar date; tests freeze time. Student should inspect timezone policy.
+main.py,123,            checked_days.add(day.toordinal()),"Unique ordinal-day run includes today, stops at first gap and avoids date-minimum subtraction overflow."
+main.py,124,,Spacing; no behavior change.
+main.py,125,    streak = 0,"Unique ordinal-day run includes today, stops at first gap and avoids date-minimum subtraction overflow."
+main.py,126,    cursor = today.toordinal(),Uses server-local calendar date; tests freeze time. Student should inspect timezone policy.
+main.py,127,    while cursor in checked_days:,"Unique ordinal-day run includes today, stops at first gap and avoids date-minimum subtraction overflow."
+main.py,128,        streak += 1,"Unique ordinal-day run includes today, stops at first gap and avoids date-minimum subtraction overflow."
+main.py,129,        cursor -= 1,"Unique ordinal-day run includes today, stops at first gap and avoids date-minimum subtraction overflow."
+main.py,130,"    return {""habit_id"": habit_id, ""streak"": streak}",Bound SQL lookup; habit isolation and unknown ID checked. History-load cost is a documented tradeoff.
+test_streak.py,1,from datetime import date,Reviewed as part of module setup; see coverage assessment in diff-review.md.
+test_streak.py,2,,Spacing; no behavior change.
+test_streak.py,3,import pytest,Reviewed as part of module setup; see coverage assessment in diff-review.md.
+test_streak.py,4,from fastapi.testclient import TestClient,Reviewed as part of module setup; see coverage assessment in diff-review.md.
+test_streak.py,5,,Spacing; no behavior change.
+test_streak.py,6,import main,Reviewed as part of module setup; see coverage assessment in diff-review.md.
+test_streak.py,7,,Spacing; no behavior change.
+test_streak.py,8,client = TestClient(main.app),Reviewed as part of module setup; see coverage assessment in diff-review.md.
+test_streak.py,9,,Spacing; no behavior change.
+test_streak.py,10,,Spacing; no behavior change.
+test_streak.py,11,@pytest.fixture(autouse=True),Reviewed as part of module setup; see coverage assessment in diff-review.md.
+test_streak.py,12,def fixed_today(monkeypatch):,Reviewed as part of module setup; see coverage assessment in diff-review.md.
+test_streak.py,13,"    monkeypatch.setattr(main, ""current_day"", lambda: date(2026, 3, 1))",Reviewed as part of module setup; see coverage assessment in diff-review.md.
+test_streak.py,14,,Spacing; no behavior change.
+test_streak.py,15,,Spacing; no behavior change.
+test_streak.py,16,@pytest.mark.parametrize(,Reviewed as part of module setup; see coverage assessment in diff-review.md.
+test_streak.py,17,"    (""days"", ""expected""),",Reviewed as part of module setup; see coverage assessment in diff-review.md.
+test_streak.py,18,    [,Reviewed as part of module setup; see coverage assessment in diff-review.md.
+test_streak.py,19,"        ([], 0),",Reviewed as part of module setup; see coverage assessment in diff-review.md.
+test_streak.py,20,"        ([""2026-02-28"", ""2026-02-27""], 0),",Reviewed as part of module setup; see coverage assessment in diff-review.md.
+test_streak.py,21,"        ([""2026-03-01""], 1),",Reviewed as part of module setup; see coverage assessment in diff-review.md.
+test_streak.py,22,"        ([""2026-03-01"", ""2026-02-28"", ""2026-02-27""], 3),",Reviewed as part of module setup; see coverage assessment in diff-review.md.
+test_streak.py,23,"        ([""2026-03-01"", ""2026-02-28"", ""2026-02-26""], 2),",Reviewed as part of module setup; see coverage assessment in diff-review.md.
+test_streak.py,24,"        ([""2026-03-01"", ""2026-03-01"", ""2026-02-28""], 2),",Reviewed as part of module setup; see coverage assessment in diff-review.md.
+test_streak.py,25,"        ([""2026-03-02"", ""2026-03-03""], 0),",Reviewed as part of module setup; see coverage assessment in diff-review.md.
+test_streak.py,26,"        ([""2026-03-02"", ""2026-03-01"", ""2026-02-28""], 2),",Reviewed as part of module setup; see coverage assessment in diff-review.md.
+test_streak.py,27,        (,Reviewed as part of module setup; see coverage assessment in diff-review.md.
+test_streak.py,28,            [,Reviewed as part of module setup; see coverage assessment in diff-review.md.
+test_streak.py,29,"                ""2026-03-01"",",Reviewed as part of module setup; see coverage assessment in diff-review.md.
+test_streak.py,30,"                ""bad-date"",",Reviewed as part of module setup; see coverage assessment in diff-review.md.
+test_streak.py,31,"                ""2026-02-30"",",Reviewed as part of module setup; see coverage assessment in diff-review.md.
+test_streak.py,32,"                ""20260228"",",Reviewed as part of module setup; see coverage assessment in diff-review.md.
+test_streak.py,33,"                ""2026-W09-6"",",Reviewed as part of module setup; see coverage assessment in diff-review.md.
+test_streak.py,34,"                ""2026-02-28T00:00:00"",",Reviewed as part of module setup; see coverage assessment in diff-review.md.
+test_streak.py,35,"                "" 2026-02-28"",",Reviewed as part of module setup; see coverage assessment in diff-review.md.
+test_streak.py,36,"                """",",Reviewed as part of module setup; see coverage assessment in diff-review.md.
+test_streak.py,37,"            ],",Reviewed as part of module setup; see coverage assessment in diff-review.md.
+test_streak.py,38,"            1,",Reviewed as part of module setup; see coverage assessment in diff-review.md.
+test_streak.py,39,"        ),",Reviewed as part of module setup; see coverage assessment in diff-review.md.
+test_streak.py,40,"    ],",Reviewed as part of module setup; see coverage assessment in diff-review.md.
+test_streak.py,41,),Reviewed as part of module setup; see coverage assessment in diff-review.md.
+test_streak.py,42,"def test_streak(days, expected):",Reviewed as part of test_streak; see coverage assessment in diff-review.md.
+test_streak.py,43,"    habit_id = client.post(""/habits"", json={""name"": ""Read""}).json()[""id""]",Reviewed as part of test_streak; see coverage assessment in diff-review.md.
+test_streak.py,44,    # Insert directly to cover malformed legacy records after validation is added.,Reviewed as part of test_streak; see coverage assessment in diff-review.md.
+test_streak.py,45,    with main.get_db() as conn:,Reviewed as part of test_streak; see coverage assessment in diff-review.md.
+test_streak.py,46,        conn.executemany(,Reviewed as part of test_streak; see coverage assessment in diff-review.md.
+test_streak.py,47,"            ""INSERT INTO checkins (habit_id, day) VALUES (?, ?)"",",Reviewed as part of test_streak; see coverage assessment in diff-review.md.
+test_streak.py,48,"            [(habit_id, day) for day in days],",Reviewed as part of test_streak; see coverage assessment in diff-review.md.
+test_streak.py,49,        ),Reviewed as part of test_streak; see coverage assessment in diff-review.md.
+test_streak.py,50,"    response = client.get(f""/habits/{habit_id}/streak"")",Reviewed as part of test_streak; see coverage assessment in diff-review.md.
+test_streak.py,51,    assert response.status_code == 200,Reviewed as part of test_streak; see coverage assessment in diff-review.md.
+test_streak.py,52,"    assert response.json() == {""habit_id"": habit_id, ""streak"": expected}",Reviewed as part of test_streak; see coverage assessment in diff-review.md.
+test_streak.py,53,,Spacing; no behavior change.
+test_streak.py,54,,Spacing; no behavior change.
+test_streak.py,55,def test_streak_unknown_habit():,Reviewed as part of test_streak_unknown_habit; see coverage assessment in diff-review.md.
+test_streak.py,56,"    response = client.get(""/habits/99999/streak"")",Reviewed as part of test_streak_unknown_habit; see coverage assessment in diff-review.md.
+test_streak.py,57,    assert response.status_code == 404,Reviewed as part of test_streak_unknown_habit; see coverage assessment in diff-review.md.
+test_streak.py,58,"    assert response.json() == {""detail"": ""unknown habit""}",Reviewed as part of test_streak_unknown_habit; see coverage assessment in diff-review.md.
+test_streak.py,59,,Spacing; no behavior change.
+test_streak.py,60,,Spacing; no behavior change.
+test_streak.py,61,def test_streak_does_not_count_another_habit():,Reviewed as part of test_streak_does_not_count_another_habit; see coverage assessment in diff-review.md.
+test_streak.py,62,"    first = client.post(""/habits"", json={""name"": ""Read""}).json()[""id""]",Reviewed as part of test_streak_does_not_count_another_habit; see coverage assessment in diff-review.md.
+test_streak.py,63,"    second = client.post(""/habits"", json={""name"": ""Run""}).json()[""id""]",Reviewed as part of test_streak_does_not_count_another_habit; see coverage assessment in diff-review.md.
+test_streak.py,64,"    client.post(f""/habits/{first}/checkin"", json={""day"": ""2026-03-01""})",Reviewed as part of test_streak_does_not_count_another_habit; see coverage assessment in diff-review.md.
+test_streak.py,65,"    client.post(f""/habits/{second}/checkin"", json={""day"": ""2026-02-28""})",Reviewed as part of test_streak_does_not_count_another_habit; see coverage assessment in diff-review.md.
+test_streak.py,66,"    assert client.get(f""/habits/{first}/streak"").json()[""streak""] == 1",Reviewed as part of test_streak_does_not_count_another_habit; see coverage assessment in diff-review.md.
+test_streak.py,67,"    assert client.get(f""/habits/{second}/streak"").json()[""streak""] == 0",Reviewed as part of test_streak_does_not_count_another_habit; see coverage assessment in diff-review.md.
+test_streak.py,68,,Spacing; no behavior change.
+test_streak.py,69,,Spacing; no behavior change.
+test_streak.py,70,def test_streak_crosses_leap_day_and_year_boundary(monkeypatch):,Reviewed as part of test_streak_crosses_leap_day_and_year_boundary; see coverage assessment in diff-review.md.
+test_streak.py,71,"    habit_id = client.post(""/habits"", json={""name"": ""Read""}).json()[""id""]",Reviewed as part of test_streak_crosses_leap_day_and_year_boundary; see coverage assessment in diff-review.md.
+test_streak.py,72,"    for today, days in [",Reviewed as part of test_streak_crosses_leap_day_and_year_boundary; see coverage assessment in diff-review.md.
+test_streak.py,73,"        (date(2024, 3, 1), [""2024-03-01"", ""2024-02-29"", ""2024-02-28""]),",Reviewed as part of test_streak_crosses_leap_day_and_year_boundary; see coverage assessment in diff-review.md.
+test_streak.py,74,"        (date(2026, 1, 1), [""2026-01-01"", ""2025-12-31"", ""2025-12-30""]),",Reviewed as part of test_streak_crosses_leap_day_and_year_boundary; see coverage assessment in diff-review.md.
+test_streak.py,75,    ]:,Reviewed as part of test_streak_crosses_leap_day_and_year_boundary; see coverage assessment in diff-review.md.
+test_streak.py,76,"        monkeypatch.setattr(main, ""current_day"", lambda: today)",Reviewed as part of test_streak_crosses_leap_day_and_year_boundary; see coverage assessment in diff-review.md.
+test_streak.py,77,        for day in days:,Reviewed as part of test_streak_crosses_leap_day_and_year_boundary; see coverage assessment in diff-review.md.
+test_streak.py,78,"            client.post(f""/habits/{habit_id}/checkin"", json={""day"": day})",Reviewed as part of test_streak_crosses_leap_day_and_year_boundary; see coverage assessment in diff-review.md.
+test_streak.py,79,"        assert client.get(f""/habits/{habit_id}/streak"").json()[""streak""] == 3",Reviewed as part of test_streak_crosses_leap_day_and_year_boundary; see coverage assessment in diff-review.md.
