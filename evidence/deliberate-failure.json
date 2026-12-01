@@ -1,0 +1,15 @@
+{
+  "command": [
+    "week-06-habit-tracker/.venv/Scripts/python.exe",
+    "-m",
+    "pytest",
+    "-q",
+    "test_guardrail_probe.py"
+  ],
+  "cwd": "C:\\Users\\Rasheed\\Downloads\\DDL\\DLL6-7-8\\week-06-habit-tracker",
+  "started_utc": "2026-12-01T07:33:55.711084+00:00",
+  "finished_utc": "2026-12-01T07:33:58.447396+00:00",
+  "exit_code": 1,
+  "stdout": "F                                                                        [100%]\n================================== FAILURES ===================================\n___________________________ test_deliberate_failure ___________________________\n\n    def test_deliberate_failure():\n>       assert False, \"intentional guardrail probe\"\nE       AssertionError: intentional guardrail probe\nE       assert False\n\ntest_guardrail_probe.py:2: AssertionError\n=========================== short test summary info ===========================\nFAILED test_guardrail_probe.py::test_deliberate_failure - AssertionError: int...\n1 failed in 0.19s\n",
+  "stderr": ""
+}
