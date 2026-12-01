@@ -4,6 +4,6 @@ Implementation: [d389fc7](https://github.com/Rxd3/week-06-habit-tracker/commit/d
 
 Validation: Black and Ruff passed; pytest passed 55 tests, including the original three. Cases include whitespace, types, missing values, leap days, impossible dates, timestamps and valid future dates.
 
-Tradeoffs: trimming changes the stored name; duplicates are still permitted; default Pydantic messages handle missing values and type errors. Student line-by-line review and independent CodeRabbit review are pending. This description does not claim human observations.
+Tradeoffs: trimming changes the stored name; duplicates are still permitted; default Pydantic messages handle missing values and type errors. Student line-by-line review and personal reflection are pending.
 
 CodeRabbit review completed with no actionable validation findings. GitHub CI and CodeRabbit checks pass on the current branch. The isolated combined candidate with the streak feature passes 71 tests. Student personal review/reflection remains pending, so this PR is still open.
