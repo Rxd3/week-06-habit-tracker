@@ -28,4 +28,6 @@ for number in (1, 2):
                   "in_progress": "review in progress" in comment["body"],
                   "no_actionable_comments": "No actionable comments" in comment["body"]}
                  for comment in data["comments"] if comment["author"]["login"] == "coderabbitai"]
-    print(json.dumps({"pr": number, "reviews": data["reviews"], "comments": summaries}))
+    reviews = [{"author": item["author"]["login"], "state": item["state"],
+                "commit": item["commit"]["oid"]} for item in data["reviews"]]
+    print(json.dumps({"pr": number, "reviews": reviews, "comments": summaries}))

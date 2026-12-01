@@ -1,0 +1,70 @@
+diff --git a/main.py b/main.py
+index c8c6a2c..ca8d44d 100644
+--- a/main.py
++++ b/main.py
+@@ -16,7 +16,7 @@ from datetime import date
+ from pathlib import Path
+ 
+ from fastapi import FastAPI, HTTPException
+-from pydantic import BaseModel
++from pydantic import BaseModel, StrictStr, field_validator
+ 
+ DB_PATH = Path(__file__).parent / "habits.db"
+ 
+@@ -52,7 +52,19 @@ class HabitIn(BaseModel):
+ 
+ 
+ class CheckinIn(BaseModel):
+-    day: str  # ISO date, e.g. "2026-09-22"
++    day: StrictStr  # ISO date, e.g. "2026-09-22"
++
++    @field_validator("day")
++    @classmethod
++    def validate_day(cls, value: str) -> str:
++        message = "Day must be a valid calendar date in YYYY-MM-DD format"
++        try:
++            parsed = date.fromisoformat(value)
++        except ValueError:
++            raise ValueError(message) from None
++        if parsed.isoformat() != value:
++            raise ValueError(message)
++        return value
+ 
+ 
+ @app.post("/habits")
+diff --git a/test_streak_contract.py b/test_streak_contract.py
+new file mode 100644
+index 0000000..3113cec
+--- /dev/null
++++ b/test_streak_contract.py
+@@ -0,0 +1,30 @@
++"""Regression for CodeRabbit's accepted-but-uncounted date finding."""
++
++from datetime import date
++
++import pytest
++from fastapi.testclient import TestClient
++
++import main
++
++client = TestClient(main.app)
++
++
++@pytest.mark.parametrize("day", ["20261201", "2026-W49-2", "not-a-date"])
++def test_checkin_rejects_days_the_streak_cannot_count(day):
++    habit_id = client.post("/habits", json={"name": "Read"}).json()["id"]
++    response = client.post(f"/habits/{habit_id}/checkin", json={"day": day})
++    assert response.status_code == 422
++    assert "YYYY-MM-DD" in response.json()["detail"][0]["msg"]
++    assert client.get(f"/habits/{habit_id}/checkins").json() == []
++
++
++def test_successful_today_checkin_contributes_to_streak(monkeypatch):
++    monkeypatch.setattr(main, "current_day", lambda: date(2026, 12, 1))
++    habit_id = client.post("/habits", json={"name": "Read"}).json()["id"]
++    response = client.post(f"/habits/{habit_id}/checkin", json={"day": "2026-12-01"})
++    assert response.status_code == 200
++    assert client.get(f"/habits/{habit_id}/streak").json() == {
++        "habit_id": habit_id,
++        "streak": 1,
++    }

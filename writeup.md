@@ -62,30 +62,52 @@ annotations in `evidence/streak-line-review.csv` and
 Those notes are coding-agent review, **not my personal manual review**.
 The student worksheet is `REVIEW_REQUIRED.md`.
 
-CodeRabbit is the independent reviewer. After the user enabled it, both PRs
-received actual completed review summaries stating that no actionable comments
-were generated. There were no inline findings to fix. This is not a claim that
-the code has no possible defects. The actual comments are visible here:
+CodeRabbit is the independent reviewer. After the user enabled it, the first
+reviews reported no actionable comments. A later incremental review of the
+streak branch identified a real contract gap outside the changed diff lines:
+the check-in model accepted a compact date such as `20261201`, but the streak
+calculation ignored noncanonical strings. This finding was verified and fixed,
+not dismissed because the separate validation feature would eventually fix it.
+The actual comments are visible here:
 
 - [Streak review](https://github.com/Rxd3/week-06-habit-tracker/pull/1#issuecomment-7304442624)
 - [Validation review](https://github.com/Rxd3/week-06-habit-tracker/pull/2#issuecomment-7304442264)
 
+Fix [1b05bfb](https://github.com/Rxd3/week-06-habit-tracker/commit/1b05bfb)
+adds the same strict canonical date validator to the streak branch and four
+regression cases. A successful canonical check-in today now contributes to its
+streak, and compact/week/invalid values are rejected before persistence.
+After this fix, **19 tests**, Black and Ruff pass on the streak branch; the
+validation branch still passes **55 tests**. See `coderabbit-fix-*.json` and
+`coderabbit-response.md`. A follow-up bot review was requested for the fix.
+That review completed successfully on `1b05bfb`:
+[follow-up review](https://github.com/Rxd3/week-06-habit-tracker/pull/1#pullrequestreview-6127114095).
+It left a trivial compatibility advisory about rejecting previously accepted
+noncanonical strings. That is the intentional strict-contract choice, matches
+the validation task, and is documented rather than silently normalized.
+`coderabbit-advisory-disposition.md` records the reason. All final feature CI
+and CodeRabbit checks pass; the personal review below is still required.
+
+An isolated candidate combining both branches passed **71 tests**, Black and
+Ruff (`combined-candidate-*.json`). This used Git's candidate merge tree in a
+separate local worktree; neither feature PR has been landed on main. The exact
+fix diff and per-line follow-up notes are also retained in `evidence/`.
+
 Snapshots and separate inline-comment/review API records are in `evidence/`.
-CodeRabbit used top-level review comments; an empty GitHub submitted-review
-array does not mean the visible bot summaries are absent. Signed sharing-link
-tokens in snapshots are redacted; the actual review wording is retained.
-The base-only guardrail/documentation update triggered a further incremental
-review; current head/check metadata is included in the latest snapshots.
+CodeRabbit used both top-level summaries and an outside-diff submitted review.
+Signed sharing-link tokens in snapshots are redacted; review wording is retained.
+Current head/check metadata is included in the latest snapshots.
 
 As an agent-to-agent comparison, the coordinator noted server-local dates and
 full-history query cost for streaks. CodeRabbit summarized unknown-habit,
 duplicate/future/malformed-date behavior and its test coverage, with minimal
 merge risk and a separate medium architecture rating based on changed source
-areas; it did not request a code change. For validation, both agent reviews
-recognized trimming and 422 rejection as intentional API changes. CodeRabbit
-also explicitly distinguished input validation from authorization. Neither
-review reported a concrete functional defect. These are factual comparisons of
-the recorded agent outputs, not a substitute for the student's personal review.
+areas. Its later review caught the accepted-but-uncounted date gap that the
+coordinator's first review missed. For validation, both agent reviews recognized
+trimming and 422 rejection as intentional API changes. CodeRabbit also explicitly
+distinguished input validation from authorization and requested no validation
+code change. These are factual comparisons of the recorded agent outputs,
+not a substitute for the student's personal review.
 
 ## Personal comparison: student input required
 

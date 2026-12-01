@@ -1,0 +1,45 @@
+file,new_line,added_code,agent_review_note_not_human_review
+main.py,19,"from pydantic import BaseModel, StrictStr, field_validator","Reviewed canonical strict-string date contract, identical to validation PR; parse valid calendar date then require ISO roundtrip equality."
+main.py,55,"    day: StrictStr  # ISO date, e.g. ""2026-09-22""","Reviewed canonical strict-string date contract, identical to validation PR; parse valid calendar date then require ISO roundtrip equality."
+main.py,56,,Spacing or setup; no independent runtime behavior.
+main.py,57,"    @field_validator(""day"")","Reviewed canonical strict-string date contract, identical to validation PR; parse valid calendar date then require ISO roundtrip equality."
+main.py,58,    @classmethod,"Reviewed canonical strict-string date contract, identical to validation PR; parse valid calendar date then require ISO roundtrip equality."
+main.py,59,"    def validate_day(cls, value: str) -> str:","Reviewed canonical strict-string date contract, identical to validation PR; parse valid calendar date then require ISO roundtrip equality."
+main.py,60,"        message = ""Day must be a valid calendar date in YYYY-MM-DD format""","Reviewed canonical strict-string date contract, identical to validation PR; parse valid calendar date then require ISO roundtrip equality."
+main.py,61,        try:,"Reviewed canonical strict-string date contract, identical to validation PR; parse valid calendar date then require ISO roundtrip equality."
+main.py,62,            parsed = date.fromisoformat(value),"Reviewed canonical strict-string date contract, identical to validation PR; parse valid calendar date then require ISO roundtrip equality."
+main.py,63,        except ValueError:,"Reviewed canonical strict-string date contract, identical to validation PR; parse valid calendar date then require ISO roundtrip equality."
+main.py,64,            raise ValueError(message) from None,"Reviewed canonical strict-string date contract, identical to validation PR; parse valid calendar date then require ISO roundtrip equality."
+main.py,65,        if parsed.isoformat() != value:,"Reviewed canonical strict-string date contract, identical to validation PR; parse valid calendar date then require ISO roundtrip equality."
+main.py,66,            raise ValueError(message),"Reviewed canonical strict-string date contract, identical to validation PR; parse valid calendar date then require ISO roundtrip equality."
+main.py,67,        return value,"Reviewed canonical strict-string date contract, identical to validation PR; parse valid calendar date then require ISO roundtrip equality."
+test_streak_contract.py,1,"""""""Regression for CodeRabbit's accepted-but-uncounted date finding.""""""","Reviewed endpoint regression: compact/week/invalid values reject without writes, canonical successful today check-in counts; time is fixed."
+test_streak_contract.py,2,,Spacing or setup; no independent runtime behavior.
+test_streak_contract.py,3,from datetime import date,"Reviewed endpoint regression: compact/week/invalid values reject without writes, canonical successful today check-in counts; time is fixed."
+test_streak_contract.py,4,,Spacing or setup; no independent runtime behavior.
+test_streak_contract.py,5,import pytest,"Reviewed endpoint regression: compact/week/invalid values reject without writes, canonical successful today check-in counts; time is fixed."
+test_streak_contract.py,6,from fastapi.testclient import TestClient,"Reviewed endpoint regression: compact/week/invalid values reject without writes, canonical successful today check-in counts; time is fixed."
+test_streak_contract.py,7,,Spacing or setup; no independent runtime behavior.
+test_streak_contract.py,8,import main,"Reviewed endpoint regression: compact/week/invalid values reject without writes, canonical successful today check-in counts; time is fixed."
+test_streak_contract.py,9,,Spacing or setup; no independent runtime behavior.
+test_streak_contract.py,10,client = TestClient(main.app),"Reviewed endpoint regression: compact/week/invalid values reject without writes, canonical successful today check-in counts; time is fixed."
+test_streak_contract.py,11,,Spacing or setup; no independent runtime behavior.
+test_streak_contract.py,12,,Spacing or setup; no independent runtime behavior.
+test_streak_contract.py,13,"@pytest.mark.parametrize(""day"", [""20261201"", ""2026-W49-2"", ""not-a-date""])","Reviewed endpoint regression: compact/week/invalid values reject without writes, canonical successful today check-in counts; time is fixed."
+test_streak_contract.py,14,def test_checkin_rejects_days_the_streak_cannot_count(day):,"Reviewed endpoint regression: compact/week/invalid values reject without writes, canonical successful today check-in counts; time is fixed."
+test_streak_contract.py,15,"    habit_id = client.post(""/habits"", json={""name"": ""Read""}).json()[""id""]","Reviewed endpoint regression: compact/week/invalid values reject without writes, canonical successful today check-in counts; time is fixed."
+test_streak_contract.py,16,"    response = client.post(f""/habits/{habit_id}/checkin"", json={""day"": day})","Reviewed endpoint regression: compact/week/invalid values reject without writes, canonical successful today check-in counts; time is fixed."
+test_streak_contract.py,17,    assert response.status_code == 422,"Reviewed endpoint regression: compact/week/invalid values reject without writes, canonical successful today check-in counts; time is fixed."
+test_streak_contract.py,18,"    assert ""YYYY-MM-DD"" in response.json()[""detail""][0][""msg""]","Reviewed endpoint regression: compact/week/invalid values reject without writes, canonical successful today check-in counts; time is fixed."
+test_streak_contract.py,19,"    assert client.get(f""/habits/{habit_id}/checkins"").json() == []","Reviewed endpoint regression: compact/week/invalid values reject without writes, canonical successful today check-in counts; time is fixed."
+test_streak_contract.py,20,,Spacing or setup; no independent runtime behavior.
+test_streak_contract.py,21,,Spacing or setup; no independent runtime behavior.
+test_streak_contract.py,22,def test_successful_today_checkin_contributes_to_streak(monkeypatch):,"Reviewed endpoint regression: compact/week/invalid values reject without writes, canonical successful today check-in counts; time is fixed."
+test_streak_contract.py,23,"    monkeypatch.setattr(main, ""current_day"", lambda: date(2026, 12, 1))","Reviewed endpoint regression: compact/week/invalid values reject without writes, canonical successful today check-in counts; time is fixed."
+test_streak_contract.py,24,"    habit_id = client.post(""/habits"", json={""name"": ""Read""}).json()[""id""]","Reviewed endpoint regression: compact/week/invalid values reject without writes, canonical successful today check-in counts; time is fixed."
+test_streak_contract.py,25,"    response = client.post(f""/habits/{habit_id}/checkin"", json={""day"": ""2026-12-01""})","Reviewed endpoint regression: compact/week/invalid values reject without writes, canonical successful today check-in counts; time is fixed."
+test_streak_contract.py,26,    assert response.status_code == 200,"Reviewed endpoint regression: compact/week/invalid values reject without writes, canonical successful today check-in counts; time is fixed."
+test_streak_contract.py,27,"    assert client.get(f""/habits/{habit_id}/streak"").json() == {","Reviewed endpoint regression: compact/week/invalid values reject without writes, canonical successful today check-in counts; time is fixed."
+test_streak_contract.py,28,"        ""habit_id"": habit_id,","Reviewed endpoint regression: compact/week/invalid values reject without writes, canonical successful today check-in counts; time is fixed."
+test_streak_contract.py,29,"        ""streak"": 1,","Reviewed endpoint regression: compact/week/invalid values reject without writes, canonical successful today check-in counts; time is fixed."
+test_streak_contract.py,30,    },"Reviewed endpoint regression: compact/week/invalid values reject without writes, canonical successful today check-in counts; time is fixed."
