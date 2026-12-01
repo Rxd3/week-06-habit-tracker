@@ -21,6 +21,6 @@ review. Do not invent findings to fill the comparison.
 
 - [ ] Personally reviewed PR #1; actual observations recorded.
 - [ ] Personally reviewed PR #2; actual observations recorded.
-- [ ] Actual CodeRabbit comments obtained and legitimate findings addressed.
+- [x] Actual CodeRabbit comments obtained; both reviews reported no actionable findings.
 - [ ] Personal comparison and 3–5 sentence reflection added to `writeup.md`.
 - [ ] All checks passed; features merged after the required reviews.

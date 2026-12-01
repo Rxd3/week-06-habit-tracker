@@ -62,11 +62,30 @@ annotations in `evidence/streak-line-review.csv` and
 Those notes are coding-agent review, **not my personal manual review**.
 The student worksheet is `REVIEW_REQUIRED.md`.
 
-CodeRabbit is the requested independent reviewer. Real review requests were
-posted on both PRs; the user then enabled CodeRabbit and new requests were
-posted. Its actual review status and comments are preserved in the PR snapshots
-in `evidence/`. The final external-review status will be updated after responses
-arrive; no absent review is counted as a successful review.
+CodeRabbit is the independent reviewer. After the user enabled it, both PRs
+received actual completed review summaries stating that no actionable comments
+were generated. There were no inline findings to fix. This is not a claim that
+the code has no possible defects. The actual comments are visible here:
+
+- [Streak review](https://github.com/Rxd3/week-06-habit-tracker/pull/1#issuecomment-7304442624)
+- [Validation review](https://github.com/Rxd3/week-06-habit-tracker/pull/2#issuecomment-7304442264)
+
+Snapshots and separate inline-comment/review API records are in `evidence/`.
+CodeRabbit used top-level review comments; an empty GitHub submitted-review
+array does not mean the visible bot summaries are absent. Signed sharing-link
+tokens in snapshots are redacted; the actual review wording is retained.
+The base-only guardrail/documentation update triggered a further incremental
+review; current head/check metadata is included in the latest snapshots.
+
+As an agent-to-agent comparison, the coordinator noted server-local dates and
+full-history query cost for streaks. CodeRabbit summarized unknown-habit,
+duplicate/future/malformed-date behavior and its test coverage, with minimal
+merge risk and a separate medium architecture rating based on changed source
+areas; it did not request a code change. For validation, both agent reviews
+recognized trimming and 422 rejection as intentional API changes. CodeRabbit
+also explicitly distinguished input validation from authorization. Neither
+review reported a concrete functional defect. These are factual comparisons of
+the recorded agent outputs, not a substitute for the student's personal review.
 
 ## Personal comparison: student input required
 
