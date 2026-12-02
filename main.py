@@ -12,10 +12,11 @@ Test:
 
 import sqlite3
 from contextlib import closing
+from datetime import date
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, StrictStr, field_validator
 
 DB_PATH = Path(__file__).parent / "habits.db"
 
@@ -51,7 +52,19 @@ class HabitIn(BaseModel):
 
 
 class CheckinIn(BaseModel):
-    day: str  # ISO date, e.g. "2026-09-22"
+    day: StrictStr  # ISO date, e.g. "2026-09-22"
+
+    @field_validator("day")
+    @classmethod
+    def validate_day(cls, value: str) -> str:
+        message = "Day must be a valid calendar date in YYYY-MM-DD format"
+        try:
+            parsed = date.fromisoformat(value)
+        except ValueError:
+            raise ValueError(message) from None
+        if parsed.isoformat() != value:
+            raise ValueError(message)
+        return value
 
 
 @app.post("/habits")
@@ -92,3 +105,38 @@ def list_checkins(habit_id: int):
             "SELECT day FROM checkins WHERE habit_id = ? ORDER BY day", (habit_id,)
         ).fetchall()
     return [r["day"] for r in rows]
+
+
+def current_day() -> date:
+    return date.today()
+
+
+@app.get("/habits/{habit_id}/streak")
+def get_streak(habit_id: int):
+    with closing(get_db()) as conn:
+        habit = conn.execute(
+            "SELECT id FROM habits WHERE id = ?", (habit_id,)
+        ).fetchone()
+        if habit is None:
+            raise HTTPException(status_code=404, detail="unknown habit")
+        rows = conn.execute(
+            "SELECT day FROM checkins WHERE habit_id = ?", (habit_id,)
+        ).fetchall()
+
+    today = current_day()
+    checked_days = set()
+    for row in rows:
+        try:
+            day = date.fromisoformat(row["day"])
+        except (TypeError, ValueError):
+            continue
+        # Old data may predate validation. Only canonical calendar dates count.
+        if day.isoformat() == row["day"] and day <= today:
+            checked_days.add(day.toordinal())
+
+    streak = 0
+    cursor = today.toordinal()
+    while cursor in checked_days:
+        streak += 1
+        cursor -= 1
+    return {"habit_id": habit_id, "streak": streak}
